@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <title>Smart Package Compliance Checker</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        /* Header */
+        .header {
+            padding: 25px;
+            text-align: center;
+            background: #1f4e79;
+            color: white;
+        }
+
+        .header h1 {
+            margin: 0;
+        }
+
+        .header p {
+            margin-top: 8px;
+            opacity: 0.9;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+        }
+
+        /* Upload */
+        .file-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            resize: vertical;
+        }
+
+        /* Button */
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            font-size: 17px;
+            border: none;
+            border-radius: 8px;
+            background: #1f4e79;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #163a5c;
+        }
+
+        /* Image */
+        .uploaded-image {
+            display: block;
+            max-width: 100%;
+            max-height: 350px;
+            margin: 20px auto;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+
+        /* Score */
+        .score-box {
+            text-align: center;
+            padding: 25px;
+            border-radius: 12px;
+            background: #eef5ff;
+            margin-bottom: 20px;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #1f4e79;
+        }
+
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Results Grid */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .result-item {
+            padding: 18px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .found {
+            background: #e8f5e9;
+            border-left: 5px solid green;
+        }
+
+        .missing {
+            background: #ffebee;
+            border-left: 5px solid red;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>📦 Smart Package Compliance Checker</h1>
+    <p>AI-Assisted Packaged Commodity Compliance Analysis System</p>
+</div>
+
+
+<div class="container">
+
+    <!-- INPUT CARD -->
+
+    <div class="card">
+
+        <h2>📷 Scan Product Package</h2>
+
+        <p>Upload a product image and enter the information available on its label.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label><b>Upload Product Image</b></label>
+
+            <input
+                class="file-input"
+                type="file"
+                name="image"
+                accept="image/*"
+            >
+
+            <br><br>
+
+            <label><b>Product Label Information</b></label>
+
+            <textarea
+                name="product_text"
+                placeholder="Example:
+
+MRP Rs 50
+Net Quantity: 500g
+Manufactured by ABC Foods
+Customer Care: 1800-123-456"
+                required></textarea>
+
+            <button type="submit">
+                🔍 Scan & Check Compliance
+            </button>
+
+        </form>
+
+    </div>
+
+
+    {% if image_filename %}
+
+    <div class="card">
+
+        <h2>📷 Uploaded Product</h2>
+
+        <img
+            src="{{ url_for('static', filename='uploads/' + image_filename) }}"
+            class="uploaded-image"
+        >
+
+    </div>
+
+    {% endif %}
+
+
+    {% if results %}
+
+    <div class="card">
+
+        <h2>📊 Compliance Analysis Dashboard</h2>
+
+        <!-- SCORE -->
+
+        <div class="score-box">
+
+            <div>Compliance Score</div>
+
+            <div class="score">
+                {{ score }}%
+            </div>
+
+
+            {% if status == "COMPLIANT" %}
+
+                <div class="status" style="color: green;">
+                    🟢 {{ status }}
+                </div>
+
+            {% elif status == "PARTIALLY COMPLIANT" %}
+
+                <div class="status" style="color: orange;">
+                    🟡 {{ status }}
+                </div>
+
+            {% else %}
+
+                <div class="status" style="color: red;">
+                    🔴 {{ status }}
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- COMPLIANCE ITEMS -->
+
+        <div class="results-grid">
+
+            {% for item, status_value in results.items() %}
+
+                {% if status_value %}
+
+                    <div class="result-item found">
+                        ✅ {{ item }} Found
+                    </div>
+
+                {% else %}
+
+                    <div class="result-item missing">
+                        ❌ {{ item }} Missing
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<div class="footer">
+    Smart Package Compliance Checker 
+</div>
+
+</body>
+</html>
