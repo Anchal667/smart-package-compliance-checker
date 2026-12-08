@@ -1,12 +1,8 @@
+
 from flask import Flask, render_template, request
-import os
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-
-UPLOAD_FOLDER = "static/uploads"
-app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -20,19 +16,18 @@ def index():
     if request.method == "POST":
 
         # Get product text
-        product_text = request.form.get("product_text", "").lower()
+        product_text = request.form.get(
+            "product_text", ""
+        ).lower()
 
         # Get uploaded image
         file = request.files.get("image")
 
         if file and file.filename != "":
-            filepath = os.path.join(
-                app.config["UPLOAD_FOLDER"],
-                file.filename
-            )
+            image_filename = secure_filename(file.filename)
 
-            file.save(filepath)
-            image_filename = file.filename
+            # Read image into memory instead of saving it
+            image_data = file.read()
 
         # Compliance checks
         results = {
@@ -64,10 +59,8 @@ def index():
         # Determine compliance status
         if score == 100:
             status = "COMPLIANT"
-
         elif score >= 50:
             status = "PARTIALLY COMPLIANT"
-
         else:
             status = "NON-COMPLIANT"
 
